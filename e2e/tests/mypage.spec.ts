@@ -38,6 +38,8 @@ const ORGANIZATIONS_PATH = '/v1/account/organizations';
 const deletePath = (orgId: number) => `/v1/account/organizations/${orgId}/delete`;
 /** 既存サイトへの Client 追加（EcAuthDocs#121 項目 3）。 */
 const clientsPath = (orgId: number) => `/v1/account/organizations/${orgId}/clients`;
+/** 管理者ログイン用に対応する、お客様ログイン用の Client の追加（EcAuth#603）。 */
+const customerClientPath = (id: number) => `/v1/account/clients/${id}/customer-client`;
 const revealPath = (id: number) => `/v1/account/clients/${id}/secret/reveal`;
 const regeneratePath = (id: number) => `/v1/account/clients/${id}/secret`;
 const redirectUrisPath = (id: number) => `/v1/account/clients/${id}/redirect-uris`;
@@ -62,6 +64,10 @@ interface MockClient {
   client_id: string;
   has_secret: boolean;
   app_name?: string;
+  /** b2b = 管理者ログイン用、b2c = お客様ログイン用。旧 API は返さない。 */
+  subject_type?: 'b2b' | 'b2c';
+  customer_client_id?: number | null;
+  can_add_customer_client?: boolean;
   redirect_uris: string[];
   allowed_rp_ids: string[];
 }
@@ -1278,6 +1284,156 @@ test.describe('認証済', () => {
     });
   });
 
+  /*
+   * 管理者ログイン用とお客様ログイン用の区別（EcAuth#603）。
+   * 取り違えるとログインできないため、呼び名・並び・コピー後の案内・枠の数え方を固定する。
+   */
+  test.describe('Client の用途', () => {
+    const CUSTOMER_ID = 21;
+    const adminClient = (overrides: Partial<MockClient> = {}) =>
+      client({
+        id: PROD_ID,
+        client_id: 'ec-shop-admin',
+        app_name: 'サンプル株式会社',
+        subject_type: 'b2b',
+        customer_client_id: CUSTOMER_ID,
+        can_add_customer_client: false,
+        ...overrides,
+      });
+    const customerClient = (overrides: Partial<MockClient> = {}) =>
+      client({
+        id: CUSTOMER_ID,
+        client_id: 'ec-shop-front-customer',
+        app_name: 'サンプル株式会社',
+        subject_type: 'b2c',
+        customer_client_id: null,
+        can_add_customer_client: false,
+        ...overrides,
+      });
+    const site = (clients: MockClient[]) => organization({ id: PROD_ORG_ID, code: 'shop-example-com', clients });
+    const list = (clients: MockClient[], max = 10): MockResponse => ({
+      body: { organizations: [site(clients)], max_sites: max, production_site_count: 1 },
+    });
+
+    test('用途を見出しと項目名に出し、API の順序によらず管理者用を先に並べる', async ({ page }) => {
+      mock.on(ORGANIZATIONS_PATH, list([customerClient(), adminClient()]));
+      await page.goto('/mypage/');
+
+      const blocks = page.locator('.ci-client');
+      await expect(blocks).toHaveCount(2);
+      await expect(blocks.nth(0)).toHaveAttribute('data-purpose', 'admin');
+      await expect(blocks.nth(0).getByRole('heading', { name: '管理者ログイン用' })).toBeVisible();
+      await expect(blocks.nth(0).locator('.secret-row .label')).toHaveText(['管理者用 Client ID', '管理者用 Client Secret']);
+      await expect(blocks.nth(0).locator('code').first()).toHaveText('ec-shop-admin');
+      await expect(blocks.nth(1).getByRole('heading', { name: 'お客様ログイン用' })).toBeVisible();
+      await expect(blocks.nth(1).locator('.secret-row .label')).toHaveText(['お客様用 Client ID', 'お客様用 Client Secret']);
+      await expect(blocks.nth(1).locator('code').first()).toHaveText('ec-shop-front-customer');
+      await expect(blocks.nth(1)).toContainText('設定は不要です');
+      // アプリケーションは 1 つなので、同じ名前を 2 回出さない。空き枠も出さない。
+      await expect(page.locator('.ci-client-name')).toHaveCount(0);
+      await expect(page.locator('.ci-slot')).toHaveCount(0);
+      // 編集欄のヒントも用途に合わせる。
+      await expect(blocks.nth(1).locator('.ci-settings[data-section="allowed_rp_ids"]')).toContainText('ショップのホスト名だけ');
+    });
+
+    test('コピーした直後に、何をコピーしたかと貼り付け先を出し、前の案内は消す', async ({ page }) => {
+      mock.on(ORGANIZATIONS_PATH, list([adminClient(), customerClient()]));
+      await page.goto('/mypage/');
+
+      const admin = page.locator('.ci-client[data-purpose="admin"]');
+      const customer = page.locator('.ci-client[data-purpose="customer"]');
+      await admin.getByRole('button', { name: 'コピー' }).first().click();
+      await expect(admin.locator('.pp-copied')).toHaveText(
+        '管理者用 Client ID をコピーしました。管理画面の「EcAuth 設定」に貼り付けてください。');
+
+      await customer.getByRole('button', { name: 'コピー' }).first().click();
+      await expect(customer.locator('.pp-copied')).toContainText('お客様用 Client ID をコピーしました。管理者用の欄には貼り付けないでください。');
+      await expect(admin.locator('.pp-copied')).toHaveText('');
+    });
+
+    test('再生成の確認で、どちらの Client Secret かを示す', async ({ page }) => {
+      mock.on(ORGANIZATIONS_PATH, list([adminClient(), customerClient()]));
+      await page.goto('/mypage/');
+
+      let message = '';
+      page.once('dialog', (d) => { message = d.message(); void d.dismiss(); });
+      await page.locator('.ci-client[data-purpose="customer"]').getByRole('button', { name: '再生成' }).click();
+      expect(message).toContain('お客様用 Client Secret を再生成します');
+    });
+
+    test('お客様ログイン用が無いサイトには空き枠を出し、1 クリックで追加する', async ({ page }) => {
+      let added = false;
+      mock.on(ORGANIZATIONS_PATH, () =>
+          added ? list([adminClient(), customerClient()], 1)
+            : list([adminClient({ customer_client_id: null, can_add_customer_client: true })], 1));
+      mock.on(customerClientPath(PROD_ID), () => { added = true; return { status: 201, body: { id: CUSTOMER_ID } }; });
+      await page.goto('/mypage/');
+      // 本番の枠が埋まっていても追加できる（件数に数えない）。
+      await expect(page.locator('#site-usage')).toHaveText('1 / 1 件');
+
+      await page.locator('.ci-slot').getByRole('button', { name: 'お客様ログイン用を追加' }).click();
+
+      await expect(page.locator('#list-status')).toContainText('お客様ログイン用の Client を追加しました');
+      await expect(page.locator('.ci-slot')).toHaveCount(0);
+      await expect(page.locator('.ci-client[data-purpose="customer"]')).toHaveCount(1);
+      await expect(page.locator('#site-usage')).toHaveText('1 / 1 件');
+      expect(mock.calls.filter((r) => r.path === customerClientPath(PROD_ID) && r.method === 'POST')).toHaveLength(1);
+    });
+
+    test('別のタブで追加済み（409）なら、一覧を取り直して見せる', async ({ page }) => {
+      let added = false;
+      mock.on(ORGANIZATIONS_PATH, () =>
+          added ? list([adminClient(), customerClient()])
+            : list([adminClient({ customer_client_id: null, can_add_customer_client: true })]));
+      mock.on(customerClientPath(PROD_ID), () => {
+          added = true;
+          return { status: 409, body: { error: 'customer_client_already_exists', error_description: 'お客様ログイン用の Client は既に登録されています。' } };
+        });
+      await page.goto('/mypage/');
+      await page.locator('.ci-slot').getByRole('button', { name: 'お客様ログイン用を追加' }).click();
+
+      await expect(page.locator('#list-status')).toContainText('既に登録されています');
+      await expect(page.locator('.ci-client[data-purpose="customer"]')).toHaveCount(1);
+    });
+
+    test('追加に失敗したら枠の中に理由を出し、押し直せる', async ({ page }) => {
+      mock.on(ORGANIZATIONS_PATH, list([adminClient({ customer_client_id: null, can_add_customer_client: true })]));
+      mock.on(customerClientPath(PROD_ID), { status: 500, body: {} });
+      await page.goto('/mypage/');
+      const slot = page.locator('.ci-slot');
+      await slot.getByRole('button', { name: 'お客様ログイン用を追加' }).click();
+
+      await expect(slot.locator('.status')).toContainText('追加できませんでした');
+      await expect(slot.getByRole('button', { name: 'お客様ログイン用を追加' })).toBeEnabled();
+    });
+
+    test('アプリケーションが複数なら、対になる 2 件を続けて並べて名前を出す', async ({ page }) => {
+      const wp = { app_name: 'WordPress' };
+      mock.on(ORGANIZATIONS_PATH, list([
+          adminClient({ app_name: 'EC-CUBE' }),
+          adminClient({ id: 31, client_id: 'ec-shop-wp', customer_client_id: 32, ...wp }),
+          customerClient({ id: 32, client_id: 'ec-shop-front-wp', ...wp }),
+          customerClient({ app_name: 'EC-CUBE' }),
+        ]));
+      await page.goto('/mypage/');
+
+      await expect(page.locator('.ci-client .secret-row').filter({ hasText: 'Client ID' }).locator('code')).toHaveText([
+        'ec-shop-admin', 'ec-shop-front-customer', 'ec-shop-wp', 'ec-shop-front-wp',
+      ]);
+      await expect(page.locator('.ci-client-name')).toHaveText(['EC-CUBE', 'EC-CUBE', 'WordPress', 'WordPress']);
+      await expect(page.locator('#site-usage')).toHaveText('2 / 10 件');
+    });
+
+    test('用途を返さない旧 API では従来の表示にする', async ({ page }) => {
+      mock.on(ORGANIZATIONS_PATH, list([client({ id: PROD_ID, client_id: 'legacy' })]));
+      await page.goto('/mypage/');
+
+      await expect(page.locator('.ci-client .label').first()).toHaveText('Client ID');
+      await expect(page.locator('.pp-head')).toHaveCount(0);
+      await expect(page.locator('.ci-slot')).toHaveCount(0);
+    });
+  });
+
   test.describe('サイト削除', () => {
     test('確認ブロックを開くまで削除 API を呼ばない', async ({ page }) => {
       stubDefaultList();
@@ -1989,7 +2145,7 @@ test.describe('認証済', () => {
       await expect(prod.locator('.obadge')).toHaveText('本番');
       await expect(prod.locator('.ci-code')).toHaveText('shop-example-com');
       await expect(prod.locator('.bill-amt')).toHaveText('1,100 円');
-      await expect(prod.locator('tbody tr td')).toHaveText(['本番サイト', '16', '5', '11', '1,100 円']);
+      await expect(prod.locator('tbody tr td')).toHaveText(['本番サイト管理者ログイン用', '16', '5', '11', '1,100 円']);
 
       const sandbox = detail.locator(`.bill-org[data-org-id="${SANDBOX_ORG_ID}"]`);
       await expect(sandbox.locator('.obadge')).toHaveText('テスト');
@@ -2291,7 +2447,7 @@ test.describe('認証済', () => {
       await page.goto('/mypage/');
       await card(page).locator('.bill-detail summary').click();
 
-      await expect(card(page).locator('.bill-app').first()).toHaveText('<img src=x onerror="window.__xssb2=1">');
+      await expect(card(page).locator('.bill-app').first()).toHaveText('<img src=x onerror="window.__xssb2=1">管理者ログイン用');
       expect(await card(page).locator('img').count()).toBe(0);
       expect(await page.evaluate(() => (window as unknown as { __xssb1?: number; __xssb2?: number }).__xssb1)).toBeUndefined();
       expect(await page.evaluate(() => (window as unknown as { __xssb2?: number }).__xssb2)).toBeUndefined();

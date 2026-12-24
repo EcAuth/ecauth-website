@@ -163,6 +163,51 @@
 .ci-client + .ci-client { border-top: 1px dashed var(--color-border); margin-top: .9rem; padding-top: .7rem; }
 .ci-client-name { font-weight: 600; font-size: .92rem; margin-bottom: .4rem; }
 
+/* --- マイページ: Client の用途（管理者ログイン用 / お客様ログイン用） --- */
+/* 取り違えるとログインできないので、文言・絵・帯の濃淡の 3 つで区別する（色だけに頼らない）。
+   管理者用は管理画面のサイドバーに倣った濃い帯、お客様用はショップに倣った明るい帯。 */
+.client-item {
+  --pp-admin: #27364b;
+  --pp-customer: #86257a;
+  --pp-customer-bg: #fbf1fa;
+}
+@media (prefers-color-scheme: dark) {
+  .client-item {
+    --pp-admin: #40536f;
+    --pp-customer: #eba4e0;
+    --pp-customer-bg: #33203a;
+  }
+}
+.ci-client[data-purpose], .ci-slot { border: 1px solid var(--pp-line); border-radius: 8px; overflow: hidden; margin-top: 1rem; }
+.ci-client[data-purpose] + .ci-client[data-purpose] { border-top: 1px solid var(--pp-line); margin-top: 1rem; padding-top: 0; }
+[data-purpose="admin"] { --pp-line: var(--pp-admin); --pp-head: var(--pp-admin); --pp-ink: #fff; }
+[data-purpose="customer"] { --pp-line: var(--pp-customer); --pp-head: var(--pp-customer-bg); --pp-ink: var(--pp-customer); }
+.ci-slot { border-style: dashed; }
+
+.pp-head { display: flex; align-items: center; gap: .9rem; padding: .75rem 1rem; background: var(--pp-head); color: var(--pp-ink); }
+.pp-text { min-width: 0; }
+.pp-title { margin: 0; font-size: 1.05rem; line-height: 1.4; color: inherit; }
+.pp-desc { margin: .1rem 0 0; font-size: .85rem; line-height: 1.5; color: inherit; }
+.pp-scene { flex: none; width: 48px; height: 36px; fill: none; stroke: currentcolor; stroke-width: 1.5; }
+.pp-scene .sc-fill { fill: currentcolor; stroke: none; }
+.pp-scene .sc-line { stroke-linecap: round; opacity: .65; }
+
+.pp-body { padding: .7rem 1rem .9rem; }
+.pp-body .secret-row .label { min-width: 11rem; }
+.pp-body .secret-row code { min-width: 0; overflow-wrap: anywhere; }
+.ci-slot .btn { color: var(--pp-ink); border-color: var(--pp-line); }
+.pp-notice { margin: 0 0 .6rem; font-size: .85rem; line-height: 1.6; color: var(--color-text-light); }
+.pp-copied { margin: .35rem 0 0; font-size: .85rem; line-height: 1.6; font-weight: 600; color: var(--color-accent); }
+.pp-copied:empty { display: none; }
+
+@media (max-width: 560px) {
+  .client-item { padding: 1rem .8rem; }
+  .client-item.child { margin-left: .5rem; }
+  .ci-head { flex-wrap: wrap; }
+  .ci-head .ci-name { flex-basis: 100%; }
+  .pp-body .secret-row .label, .pp-body .secret-row code { flex: 0 0 100%; }
+}
+
 .obadge { display: inline-block; font-size: .72rem; font-weight: 700; padding: .12rem .5rem; border-radius: 999px; margin-right: .5rem; }
 .obadge.prod { background: rgba(5, 150, 105, .15); color: var(--color-accent); }
 .obadge.sand { background: rgba(217, 119, 6, .15); color: #d97706; }
@@ -246,6 +291,7 @@
 .bill-state { margin: 0 0 .4rem; }
 .bill-state .bill-ok { color: var(--color-accent); }
 .bill-state .bill-none { color: #d97706; }
+.bill-purpose { display: block; font-size: .8rem; color: var(--color-text-light); }
 .bill-note { font-size: .85rem; color: var(--color-text-light); line-height: 1.6; margin: 0 0 .8rem; }
 .bill-h { font-size: 1rem; margin: 1.5rem 0 .3rem; padding-top: 1.1rem; border-top: 1px solid var(--color-border); }
 .bill-exempt-all { margin: .4rem 0 0; }
