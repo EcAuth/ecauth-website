@@ -4,9 +4,13 @@
  *
  * 画面の単位は **サイト（Organization）**。Organization = 組織、Client = アプリケーション
  * （EC-CUBE / WordPress 等）で、1 つのサイトに複数の Client がぶら下がる（EcAuthDocs#121）。
- * 申込もマイページからのサイト追加も Client を 1 つ持つ Organization を作り、既存のサイトには
- * カード内の「Client を追加」から POST /v1/account/organizations/{id}/clients で Client を足す。
- * 本番の登録上限（max_sites）は本番サイト配下の Client 数で数える（サーバと同じ単位）。
+ * Client には用途が 2 つある（EcAuth#603）。管理者ログイン用（subject_type = b2b）と
+ * お客様ログイン用（b2c）で、取り違えるとログインできないため、用途を最優先で見せる（PURPOSES）。
+ * 申込とサイト追加は両方を作る。それより前のサイトには、お客様ログイン用の空き枠（makeCustomerSlot）
+ * から POST /v1/account/clients/{id}/customer-client で足す。
+ * アプリケーションを増やすときは、カード内の「Client を追加」から
+ * POST /v1/account/organizations/{id}/clients で管理者ログイン用の Client を足す。
+ * 本番の登録上限（max_sites）は本番サイト配下の管理者ログイン用 Client の数で数える（サーバと同じ単位）。
  * organizations は各 Organization の clients[] を内包するため一覧はこの 1 本で足り、
  * 加えて「本番 / テストの対応」（parent_organization_id）と「本番の登録上限」（max_sites）を
  * 返す。サイト追加フォームはこの 2 つが無いと選択肢も残枠も出せないので、
@@ -104,7 +108,83 @@
     return n;
   }
 
-  function makeCodeRow(labelText, value) {
+  /*
+   * Client の用途。画面では B2B / B2C と呼ばず、「誰がどこにログインするか」で呼ぶ。
+   * 項目名・コピー後の案内・確認ダイアログのすべてで同じ呼び名を使い、どちらを扱っているかを
+   * 値を貼り付ける瞬間まで見失わないようにする。
+   */
+  var PURPOSES = {
+    b2b: {
+      key: 'admin',
+      title: '管理者ログイン用',
+      prefix: '管理者用 ',
+      description: '店舗の管理者が、管理画面にログインするときに使います。',
+      paste: '管理画面の「EcAuth 設定」に貼り付けてください。',
+      siteHost: '管理画面のホスト'
+    },
+    b2c: {
+      key: 'customer',
+      title: 'お客様ログイン用',
+      prefix: 'お客様用 ',
+      description: 'お客様が、ショップで会員登録・ログインするときに使います。',
+      notice: '対応するプラグインを公開するまで、設定は不要です。',
+      paste: '管理者用の欄には貼り付けないでください。対応するプラグインを公開するまで、設定は不要です。',
+      siteHost: 'ショップのホスト'
+    }
+  };
+
+  /** subject_type を返さない旧 API では null（用途を出さない従来の表示にする）。 */
+  function purposeOf(client) { return PURPOSES[client.subject_type] || null; }
+
+  function isCustomerClient(client) { return client.subject_type === 'b2c'; }
+
+  /*
+   * 用途の絵。管理画面は濃いサイドバー、ショップは商品棚で、色が見分けられなくても形で区別できる。
+   * 意味は隣の見出しが伝えるので読み上げない。
+   */
+  var SCENES = {
+    admin: [
+      ['rect', { x: 1, y: 1, width: 46, height: 34, rx: 3, 'class': 'sc-frame' }],
+      ['path', { d: 'M4 1h10v34H4a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3z', 'class': 'sc-fill' }],
+      ['path', { d: 'M19 9h23M19 16h23M19 23h23M19 30h13', 'class': 'sc-line' }]
+    ],
+    customer: [
+      ['rect', { x: 1, y: 1, width: 46, height: 34, rx: 3, 'class': 'sc-frame' }],
+      ['path', { d: 'M1 9h46', 'class': 'sc-line' }],
+      ['rect', { x: 6, y: 14, width: 10, height: 10, rx: 1.5, 'class': 'sc-fill' }],
+      ['rect', { x: 19, y: 14, width: 10, height: 10, rx: 1.5, 'class': 'sc-fill' }],
+      ['rect', { x: 32, y: 14, width: 10, height: 10, rx: 1.5, 'class': 'sc-fill' }],
+      ['path', { d: 'M6 29h10M19 29h10M32 29h10', 'class': 'sc-line' }]
+    ]
+  };
+
+  function makeScene(key) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 48 36');
+    svg.setAttribute('class', 'pp-scene');
+    svg.setAttribute('aria-hidden', 'true');
+    SCENES[key].forEach(function (shape) {
+      var node = document.createElementNS(ns, shape[0]);
+      Object.keys(shape[1]).forEach(function (name) { node.setAttribute(name, shape[1][name]); });
+      svg.appendChild(node);
+    });
+    return svg;
+  }
+
+  function makePurposeHead(purpose, headingId) {
+    var head = el('div', 'pp-head');
+    head.appendChild(makeScene(purpose.key));
+    var text = el('div', 'pp-text');
+    var title = el('h3', 'pp-title', purpose.title);
+    if (headingId) title.id = headingId;
+    text.appendChild(title);
+    text.appendChild(el('p', 'pp-desc', purpose.description));
+    head.appendChild(text);
+    return head;
+  }
+
+  function makeCodeRow(labelText, value, onCopied) {
     var row = el('div', 'secret-row');
     row.appendChild(el('span', 'label', labelText));
     row.appendChild(el('code', null, value));
@@ -113,6 +193,7 @@
     copy.addEventListener('click', async function () {
       var ok = await App.copyText(value);
       copy.textContent = ok ? 'コピー済' : '失敗';
+      if (ok && onCopied) onCopied(labelText);
       setTimeout(function () { copy.textContent = 'コピー'; }, 1500);
     });
     row.appendChild(copy);
@@ -125,12 +206,14 @@
    * 「表示」/「コピー」の操作時に初めて POST .../secret/reveal で 1 件だけ取得する。
    * 取得済みの値はこの行のクロージャにのみ保持し、DOM 上は既定でマスク表示のままにする。
    */
-  function makeSecretRow(client) {
+  function makeSecretRow(client, onCopied) {
+    var purpose = purposeOf(client);
+    var labelText = (purpose ? purpose.prefix : '') + 'Client Secret';
     var secret = null;      // reveal 済みの平文（未取得なら null）
     var revealed = false;
 
     var row = el('div', 'secret-row');
-    row.appendChild(el('span', 'label', 'Client Secret'));
+    row.appendChild(el('span', 'label', labelText));
     var code = el('code', null, client.has_secret ? MASK : '（未設定）');
     row.appendChild(code);
 
@@ -175,6 +258,7 @@
       if (value == null) return;
       var ok = await App.copyText(value);
       copy.textContent = ok ? 'コピー済' : '失敗';
+      if (ok && onCopied) onCopied(labelText);
       setTimeout(function () { copy.textContent = 'コピー'; }, 1500);
     });
     row.appendChild(copy);
@@ -214,7 +298,7 @@
       inputType: 'url',
       placeholder: 'https://shop.example.jp/ecauth/callback',
       hints: [
-        'EC-CUBE 4 系は https://{管理画面のホスト}/ecauth/callback、2 系は https://{管理画面のホスト}/ecauth/callback.php です。',
+        'EC-CUBE 4 系は https://{{HOST}}/ecauth/callback、2 系は https://{{HOST}}/ecauth/callback.php です。',
         'サブディレクトリに設置している場合は、そのパスを前に付けてください（例: https://shop.example.jp/shop/ecauth/callback）。'
       ],
       warning: null,
@@ -228,7 +312,7 @@
       inputType: 'text',
       placeholder: 'shop.example.jp',
       hints: [
-        '管理画面のホスト名だけを指定します。https:// やポート番号（:8443）、IP アドレスは指定できません。'
+        '{HOST}名だけを指定します。https:// やポート番号（:8443）、IP アドレスは指定できません。'
       ],
       // パスキーは RP ID に束縛されるため、変更は既存の資格情報を無効化する破壊的操作になる。
       warning: '変更・削除すると、そのドメインで登録済みのパスキーは使えなくなり、再登録が必要になります。',
@@ -260,7 +344,8 @@
     add.type = 'button';
     box.appendChild(add);
 
-    section.hints.forEach(function (h) { box.appendChild(el('p', 'hint', h)); });
+    var siteHost = (purposeOf(client) || PURPOSES.b2b).siteHost;
+    section.hints.forEach(function (h) { box.appendChild(el('p', 'hint', h.replace(/\{HOST\}/g, siteHost))); });
     if (section.warning) box.appendChild(el('p', 'hint warn', '⚠ ' + section.warning));
 
     var actions = el('div', 'row-actions');
@@ -536,7 +621,9 @@
     box.appendChild(el('p', 'ca-title', '「' + siteLabel(org) + '」に Client を追加します。'));
     box.appendChild(el('p', 'ca-note',
       '同じサイトで EC-CUBE と WordPress のように複数のアプリケーションを使う場合に追加します。'
-        + '接続先（' + siteLabel(org) + '）は共有し、Client ID / Client Secret を新たに発行します。'));
+        + '接続先（' + siteLabel(org) + '）は共有し、Client ID / Client Secret を新たに発行します。'
+        + ((org.clients || []).some(purposeOf)
+          ? '追加されるのは管理者ログイン用です。お客様ログイン用が必要なら、続けて追加できます。' : '')));
 
     var urlField = el('div', 'field');
     var urlId = 'ca-url-' + org.id;
@@ -691,6 +778,108 @@
     return { box: box, close: close };
   }
 
+  /** 管理者ログイン用 → 対応するお客様ログイン用、の順に並べる。並びが常に同じなら探し直さずに済む。 */
+  function orderClients(clients) {
+    var ordered = [];
+    function push(client) { if (client && ordered.indexOf(client) === -1) ordered.push(client); }
+    clients.forEach(function (client) {
+      if (isCustomerClient(client)) return;
+      push(client);
+      push(clients.filter(function (c) { return c.id === client.customer_client_id; })[0]);
+    });
+    clients.forEach(push);
+    return ordered;
+  }
+
+  function makeClientBlock(client, showName) {
+    var purpose = purposeOf(client);
+    var block = el(purpose ? 'section' : 'div', 'ci-client');
+    block.setAttribute('data-client-id', String(client.id));
+    var body = block;
+    var onCopied = null;
+
+    if (purpose) {
+      var headingId = 'pp-title-' + client.id;
+      block.setAttribute('data-purpose', purpose.key);
+      block.setAttribute('aria-labelledby', headingId);
+      block.appendChild(makePurposeHead(purpose, headingId));
+      body = el('div', 'pp-body');
+      block.appendChild(body);
+    }
+
+    // アプリケーションが 1 つだけなら名前は要らない。複数ある場合だけ、どれの設定かを示す。
+    if (showName) body.appendChild(el('div', 'ci-client-name', client.app_name || client.client_id));
+    if (purpose && purpose.notice) body.appendChild(el('p', 'pp-notice', purpose.notice));
+
+    // コピーした直後に、何をコピーしたかと貼り付け先を出す。取り違えが起きるのは貼り付けるときなので。
+    if (purpose) {
+      var copied = el('p', 'pp-copied');
+      copied.setAttribute('role', 'status');
+      onCopied = function (label) {
+        Array.prototype.forEach.call(sitesEl.querySelectorAll('.pp-copied'), function (n) { n.textContent = ''; });
+        copied.textContent = label + ' をコピーしました。' + purpose.paste;
+      };
+    }
+
+    body.appendChild(makeCodeRow((purpose ? purpose.prefix : '') + 'Client ID', client.client_id, onCopied));
+    body.appendChild(makeSecretRow(client, onCopied));
+    if (copied) body.appendChild(copied);
+    SECTIONS.forEach(function (s) { body.appendChild(makeSettingsSection(client, s)); });
+    return block;
+  }
+
+  /*
+   * お客様ログイン用がまだ無いサイトの空き枠。両方を作るようになる前の契約者が、ここから足す。
+   * 設定は管理者ログイン用から写されるので、入力させずに 1 クリックで済ませる。
+   */
+  function makeCustomerSlot(org, source, showName) {
+    var purpose = PURPOSES.b2c;
+    var slot = el('section', 'ci-slot');
+    slot.setAttribute('data-purpose', purpose.key);
+    slot.setAttribute('aria-label', purpose.title + '（未追加）');
+    slot.appendChild(makePurposeHead(purpose));
+
+    var body = el('div', 'pp-body');
+    if (showName) body.appendChild(el('div', 'ci-client-name', source.app_name || source.client_id));
+    body.appendChild(el('p', 'pp-notice',
+      'まだありません。追加すると、管理者用とは別の Client ID / Client Secret を発行します。'
+        + '管理者用の設定は変わらず、登録できるサイトの件数にも数えません。'));
+    var add = el('button', 'btn secondary small', purpose.title + 'を追加');
+    add.type = 'button';
+    body.appendChild(add);
+    var statusEl = el('div', 'status');
+    statusEl.setAttribute('role', 'status');
+    statusEl.setAttribute('aria-live', 'polite');
+    body.appendChild(statusEl);
+    slot.appendChild(body);
+
+    add.addEventListener('click', async function () {
+      App.clearStatus(statusEl);
+      App.clearStatus(listStatus);
+      add.disabled = true;
+      add.textContent = '追加中…';
+      var res = await authFetch(
+        'POST', '/v1/account/clients/' + encodeURIComponent(source.id) + '/customer-client');
+      if (res.status === 401) { requireLogin(); return; }
+
+      // 409 は別のタブなどで追加済み。目的は達しているので、一覧を取り直して見せる。
+      if (res.ok || res.status === 409) {
+        if (await loadSites()) {
+          App.setStatus(listStatus, 'ok', res.ok
+            ? '「' + siteLabel(org) + '」に' + purpose.title + 'の Client を追加しました。' + purpose.notice
+            : descriptionOf(res) || purpose.title + 'の Client は既に登録されています。');
+          return;
+        }
+      } else {
+        App.setStatus(statusEl, 'err',
+          descriptionOf(res) || purpose.title + 'の Client を追加できませんでした。時間をおいて再度お試しください。');
+      }
+      add.disabled = false;
+      add.textContent = purpose.title + 'を追加';
+    });
+    return slot;
+  }
+
   function makeSiteCard(org, parent) {
     // ルートのクラス名は .client-item のまま。EcAuth 側の結合 E2E
     // （website_signup_flow.spec.ts）がこのセレクタでカードを掴んでおり、
@@ -735,16 +924,12 @@
         '本番サイト「' + siteLabel(parent) + '」のテストサイトです。'));
     }
 
-    var clients = org.clients || [];
+    // お客様ログイン用は管理者ログイン用と同じアプリ名を持つので、アプリの数は管理者ログイン用で数える。
+    var clients = orderClients(org.clients || []);
+    var multipleApps = clients.filter(function (c) { return !isCustomerClient(c); }).length > 1;
     clients.forEach(function (client) {
-      var block = el('div', 'ci-client');
-      block.setAttribute('data-client-id', String(client.id));
-      // Client が 1 件だけなら見出しは要らない。複数ある場合だけ、どの Client の設定かを見出しで示す。
-      if (clients.length > 1) block.appendChild(el('div', 'ci-client-name', client.app_name || client.client_id));
-      block.appendChild(makeCodeRow('Client ID', client.client_id));
-      block.appendChild(makeSecretRow(client));
-      SECTIONS.forEach(function (s) { block.appendChild(makeSettingsSection(client, s)); });
-      item.appendChild(block);
+      item.appendChild(makeClientBlock(client, multipleApps));
+      if (client.can_add_customer_client) item.appendChild(makeCustomerSlot(org, client, multipleApps));
     });
 
     var clientAdd = makeClientAddForm(org, addClientBtn);
@@ -789,7 +974,13 @@
   }
 
   async function regenerateSecret(client, regenBtn, onSuccess) {
-    if (!global_confirm('Client Secret を再生成します。既存の値は無効になり、EC-CUBE プラグインへの再設定が必要です。よろしいですか？')) return;
+    var purpose = purposeOf(client);
+    var target = (purpose ? purpose.prefix : '') + 'Client Secret';
+    // まだ設定先の無い用途では再設定を求めない。求めると、管理者用の設定を上書きさせてしまう。
+    var reset = purpose && purpose.notice
+      ? { confirm: 'ます', done: purpose.notice }
+      : { confirm: '、EC-CUBE プラグインへの再設定が必要です', done: 'EC-CUBE プラグインに再設定してください。' };
+    if (!global_confirm(target + ' を再生成します。既存の値は無効になり' + reset.confirm + '。よろしいですか？')) return;
     regenBtn.disabled = true;
     var original = regenBtn.textContent;
     regenBtn.textContent = '生成中…';
@@ -798,7 +989,7 @@
     regenBtn.textContent = original;
     if (res && res.ok && res.data && res.data.client_secret) {
       onSuccess(res.data.client_secret);
-      App.setStatus(listStatus, 'ok', 'Client Secret を再生成しました。EC-CUBE プラグインに再設定してください。');
+      App.setStatus(listStatus, 'ok', target + ' を再生成しました。' + reset.done);
     } else if (res && res.status === 401) {
       requireLogin();
     } else {
@@ -849,7 +1040,7 @@
    */
   function productionCount() {
     return organizations.reduce(function (sum, o) {
-      return o.is_sandbox ? sum : sum + (o.clients || []).length;
+      return o.is_sandbox ? sum : sum + (o.clients || []).filter(function (c) { return !isCustomerClient(c); }).length;
     }, 0);
   }
 
@@ -1047,6 +1238,9 @@
 
     organizations = res.data.organizations || [];
     maxSites = typeof res.data.max_sites === 'number' ? res.data.max_sites : 0;
+    // 用途の説明は、API が用途を返すときだけ出す（返さない間は画面に無い区別の話になるため）。
+    var hasPurpose = organizations.some(function (o) { return (o.clients || []).some(purposeOf); });
+    Array.prototype.forEach.call(document.querySelectorAll('.purpose-copy'), function (n) { n.hidden = !hasPurpose; });
     renderSites(organizations);
     syncAddForm();
     return true;
@@ -1164,7 +1358,11 @@
 
   function makeClientRow(client, org) {
     var tr = document.createElement('tr');
-    tr.appendChild(el('td', 'bill-app', client.app_name || client.client_id));
+    // 管理者用とお客様用は同じアプリ名になるので、用途も出す。
+    var app = el('td', 'bill-app', client.app_name || client.client_id);
+    var purpose = purposeOf(client);
+    if (purpose) app.appendChild(el('span', 'bill-purpose', purpose.title));
+    tr.appendChild(app);
     tr.appendChild(el('td', 'num', String(client.monthly_active_users)));
     tr.appendChild(el('td', 'num', String(client.free_tier_mau)));
     tr.appendChild(el('td', 'num', String(client.billable_units)));
