@@ -1329,6 +1329,7 @@ test.describe('認証済', () => {
       await expect(blocks.nth(1).locator('.secret-row .label')).toHaveText(['お客様用 Client ID', 'お客様用 Client Secret']);
       await expect(blocks.nth(1).locator('code').first()).toHaveText('ec-shop-front-customer');
       await expect(blocks.nth(1)).toContainText('設定は不要です');
+      await expect(page.locator('.next-step')).toContainText('管理者用の Client ID', { useInnerText: true });
       // アプリケーションは 1 つなので、同じ名前を 2 回出さない。空き枠も出さない。
       await expect(page.locator('.ci-client-name')).toHaveCount(0);
       await expect(page.locator('.ci-slot')).toHaveCount(0);
@@ -1359,6 +1360,8 @@ test.describe('認証済', () => {
       page.once('dialog', (d) => { message = d.message(); void d.dismiss(); });
       await page.locator('.ci-client[data-purpose="customer"]').getByRole('button', { name: '再生成' }).click();
       expect(message).toContain('お客様用 Client Secret を再生成します');
+      // 設定先のプラグインがまだ無いので、再設定は求めない。
+      expect(message).not.toContain('再設定');
     });
 
     test('お客様ログイン用が無いサイトには空き枠を出し、1 クリックで追加する', async ({ page }) => {
@@ -1430,6 +1433,8 @@ test.describe('認証済', () => {
 
       await expect(page.locator('.ci-client .label').first()).toHaveText('Client ID');
       await expect(page.locator('.pp-head')).toHaveCount(0);
+      // 画面に無い区別を説明しない。
+      await expect(page.locator('#app-view')).not.toContainText('お客様ログイン用', { useInnerText: true });
       await expect(page.locator('.ci-slot')).toHaveCount(0);
     });
   });

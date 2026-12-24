@@ -976,7 +976,11 @@
   async function regenerateSecret(client, regenBtn, onSuccess) {
     var purpose = purposeOf(client);
     var target = (purpose ? purpose.prefix : '') + 'Client Secret';
-    if (!global_confirm(target + ' を再生成します。既存の値は無効になり、EC-CUBE プラグインへの再設定が必要です。よろしいですか？')) return;
+    // まだ設定先の無い用途では再設定を求めない。求めると、管理者用の設定を上書きさせてしまう。
+    var reset = purpose && purpose.notice
+      ? { confirm: 'ます', done: purpose.notice }
+      : { confirm: '、EC-CUBE プラグインへの再設定が必要です', done: 'EC-CUBE プラグインに再設定してください。' };
+    if (!global_confirm(target + ' を再生成します。既存の値は無効になり' + reset.confirm + '。よろしいですか？')) return;
     regenBtn.disabled = true;
     var original = regenBtn.textContent;
     regenBtn.textContent = '生成中…';
@@ -985,7 +989,7 @@
     regenBtn.textContent = original;
     if (res && res.ok && res.data && res.data.client_secret) {
       onSuccess(res.data.client_secret);
-      App.setStatus(listStatus, 'ok', target + ' を再生成しました。EC-CUBE プラグインに再設定してください。');
+      App.setStatus(listStatus, 'ok', target + ' を再生成しました。' + reset.done);
     } else if (res && res.status === 401) {
       requireLogin();
     } else {
@@ -1234,6 +1238,9 @@
 
     organizations = res.data.organizations || [];
     maxSites = typeof res.data.max_sites === 'number' ? res.data.max_sites : 0;
+    // 用途の説明は、API が用途を返すときだけ出す（返さない間は画面に無い区別の話になるため）。
+    var hasPurpose = organizations.some(function (o) { return (o.clients || []).some(purposeOf); });
+    Array.prototype.forEach.call(document.querySelectorAll('.purpose-copy'), function (n) { n.hidden = !hasPurpose; });
     renderSites(organizations);
     syncAddForm();
     return true;

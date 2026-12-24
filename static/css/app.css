@@ -170,12 +170,14 @@
   --pp-admin: #27364b;
   --pp-customer: #86257a;
   --pp-customer-bg: #fbf1fa;
+  --pp-copied: #047857;
 }
 @media (prefers-color-scheme: dark) {
   .client-item {
     --pp-admin: #40536f;
     --pp-customer: #eba4e0;
     --pp-customer-bg: #33203a;
+    --pp-copied: #34d399;
   }
 }
 .ci-client[data-purpose], .ci-slot { border: 1px solid var(--pp-line); border-radius: 8px; overflow: hidden; margin-top: 1rem; }
@@ -197,7 +199,7 @@
 .pp-body .secret-row code { min-width: 0; overflow-wrap: anywhere; }
 .ci-slot .btn { color: var(--pp-ink); border-color: var(--pp-line); }
 .pp-notice { margin: 0 0 .6rem; font-size: .85rem; line-height: 1.6; color: var(--color-text-light); }
-.pp-copied { margin: .35rem 0 0; font-size: .85rem; line-height: 1.6; font-weight: 600; color: var(--color-accent); }
+.pp-copied { margin: .35rem 0 0; font-size: .85rem; line-height: 1.6; font-weight: 600; color: var(--pp-copied); }
 .pp-copied:empty { display: none; }
 
 @media (max-width: 560px) {
