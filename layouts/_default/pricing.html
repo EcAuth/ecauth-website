@@ -1,0 +1,99 @@
+{{/* 料金の正本は EcAuthDocs の requirements.md §5.1（計算は EcAuth の PricingTable.cs）。
+     同じ金額が content/tradelaw.md・partials/head.html（JSON-LD）・static/llms.txt にもあるので、改定時は揃える。
+     お客様ログインは帯の単価を公表せず、税込の月額例だけを載せる（EcAuthDocs#119）。 */}}
+{{ define "main" }}
+<div class="pricing container">
+  <h1>{{ .Params.heading }}</h1>
+  <p class="section-lead">初期費用とプラグインは無料。無料枠を超えた分だけの月額従量制です。</p>
+
+  <div class="plugin-grid">
+    <section class="plugin-card" aria-labelledby="pricing-b2b">
+      <span class="pill available">提供中</span>
+      <h2 id="pricing-b2b">管理者ログイン</h2>
+      <p class="plugin-versions">EC-CUBE 管理画面のパスキー認証</p>
+      <p class="price">月 5 人まで<strong>無料</strong></p>
+      <p class="price-note">6 人目以降は 1 人あたり月額 110 円（税込）</p>
+      <table>
+        <caption>1 サイトの月額の例（税込）</caption>
+        <thead><tr><th scope="col">その月にログインした人数</th><th scope="col">月額</th></tr></thead>
+        <tbody>
+          <tr><td>5 人</td><td>0 円</td></tr>
+          <tr><td>6 人</td><td>110 円</td></tr>
+          <tr><td>10 人</td><td>550 円</td></tr>
+          <tr><td>20 人</td><td>1,650 円</td></tr>
+          <tr><td>30 人</td><td>2,750 円</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="plugin-card" aria-labelledby="pricing-b2c">
+      {{/* 提供を始めたら「提供中」（class は available）に変える */}}
+      <span class="pill upcoming">まもなく提供開始</span>
+      <h2 id="pricing-b2c">お客様ログイン</h2>
+      <p class="plugin-versions">EC サイトの会員向けのパスキー認証</p>
+      <p class="price">月 50 人まで<strong>無料</strong></p>
+      <p class="price-note">51 人目以降は人数に応じた従量制。1,000 人と 5,000 人を超えると、超えた分の単価が下がります</p>
+      <table>
+        <caption>1 サイトの月額の例（税込）</caption>
+        <thead><tr><th scope="col">その月にログインした人数</th><th scope="col">月額</th></tr></thead>
+        <tbody>
+          <tr><td>50 人</td><td>0 円</td></tr>
+          <tr><td>100 人</td><td>1,100 円</td></tr>
+          <tr><td>500 人</td><td>9,900 円</td></tr>
+          <tr><td>1,000 人</td><td>20,900 円</td></tr>
+          <tr><td>5,000 人</td><td>86,900 円</td></tr>
+          <tr><td>10,000 人</td><td>141,900 円</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="pricing-section">
+    <h2>人数の数え方</h2>
+    <ul>
+      <li>その月（日本時間の 1 日〜末日）に、EcAuth で認証してログインした人数（MAU）です。登録しただけの人は数えません。</li>
+      <li>同じ人が月に何度ログインしても 1 人と数えます。</li>
+      <li>サイトごと、管理者ログインとお客様ログインごとに数えます。無料枠もそれぞれに付きます。1 つのサイトにアプリケーション（Client）を追加した場合は、アプリケーションごとに数えます。</li>
+    </ul>
+  </section>
+
+  <section class="pricing-section">
+    <h2>無料になるもの</h2>
+    <ul>
+      <li><strong>最初の月</strong>: サイトを作成した月の利用分は、人数にかかわらず無料です。お客様ログインやアプリケーションをあとから追加した場合は、追加した月の分が無料です。</li>
+      <li><strong>テストサイト</strong>: マイページで「テスト」として登録したサイトは無料です。</li>
+    </ul>
+  </section>
+
+  <section class="pricing-section">
+    <h2>お支払い</h2>
+    <ul>
+      <li>お支払い方法はクレジットカードです（決済代行: Stripe）。</li>
+      <li>毎月 1 日に前月分の請求書を発行し、3 日頃にご登録のカードへ請求します。</li>
+      <li>請求書は適格請求書（インボイス）に対応しています。</li>
+    </ul>
+  </section>
+
+  <section class="pricing-section">
+    <h2>よくあるご質問</h2>
+    <dl>
+      <dt>申し込みにクレジットカードは必要ですか？</dt>
+      <dd>必要ありません。無料枠を超えてご利用になるときに、マイページの「お支払い」からご登録ください。</dd>
+      <dt>複数のサイトで使う場合はどうなりますか？</dt>
+      <dd>料金はサイトごとに計算し、1 通の請求書にまとめます。たとえば管理者が 5 人ずつの 3 サイトなら、すべて無料枠に収まります。</dd>
+      <dt>今月の料金はどこで確認できますか？</dt>
+      <dd><a href="/mypage/">マイページ</a>の「お支払い」で、当月の見込み額とサイトごとの内訳を確認できます。マイページの金額は税抜で表示しています。</dd>
+      <dt>解約するにはどうすればよいですか？</dt>
+      <dd>マイページからサイトを削除すると解約できます。解約した月の利用分までを、翌月にご請求します。</dd>
+    </dl>
+    <p class="note">お取引の条件は<a href="/tradelaw/">特定商取引法に基づく表記</a>をご覧ください。</p>
+  </section>
+
+  <div class="cta-actions">
+    <a href="/signup/" class="btn-cta primary">無料で申し込む</a>
+    {{- with .Site.Params.contactFormUrl }}
+    <a href="{{ . }}" class="btn-cta contact" target="_blank" rel="noopener">料金について相談する</a>
+    {{- end }}
+  </div>
+</div>
+{{ end }}

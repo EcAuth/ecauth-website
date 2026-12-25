@@ -1,12 +1,13 @@
+{{- $description := .Params.description | default .Site.Params.description -}}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ .Title }}</title>
-<meta name="description" content="{{ .Site.Params.description }}">
+<meta name="description" content="{{ $description }}">
 {{ if .Params.noindex }}<meta name="robots" content="noindex, nofollow">{{ end }}
 
 <!-- OGP -->
 <meta property="og:title" content="{{ .Title }}">
-<meta property="og:description" content="{{ .Site.Params.description }}">
+<meta property="og:description" content="{{ $description }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:site_name" content="EcAuth">
@@ -27,7 +28,7 @@
      og:image と同じ画像を明示する（X は og:image も見るが、明示の方が確実）。 */}}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ .Title }}">
-<meta name="twitter:description" content="{{ .Site.Params.description }}">
+<meta name="twitter:description" content="{{ $description }}">
 {{ with .Site.Params.ogImage }}
 <meta name="twitter:image" content="{{ . | absURL }}">
 <meta name="twitter:image:alt" content="{{ $.Site.Params.ogImageAlt }}">
