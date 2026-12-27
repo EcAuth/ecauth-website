@@ -850,6 +850,25 @@ body {
   max-width: 320px;
 }
 
+/* 横長の画像（管理画面の設定欄など）は、文字が読めるよう本文の幅いっぱいに出す */
+.guide-figure-wide {
+  max-width: 100%;
+}
+
+/* 4 系と 2 系の画面を横に並べる */
+.guide-figure-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: end;
+  margin: 1.25rem 0;
+}
+
+.guide-figure-pair .guide-figure {
+  margin: 0;
+  max-width: none;
+}
+
 .guide-figure img {
   display: block;
   width: 100%;
@@ -1116,9 +1135,25 @@ body {
     max-width: 95mm;
   }
 
+  .guide-figure-wide {
+    max-width: 100%;
+  }
+
+  .guide-figure-pair {
+    max-width: 120mm;
+    margin-left: auto;
+    margin-right: auto;
+    break-inside: avoid;
+  }
+
   /* 縦長の画像（申し込みフォーム）は、読める大きさにすると 1 ページ近く使うので印刷しない */
   .guide-figure-narrow {
     display: none;
+  }
+
+  .guide-figure-narrow.guide-figure-print {
+    display: block;
+    max-width: 55mm;
   }
 
   .guide-note,

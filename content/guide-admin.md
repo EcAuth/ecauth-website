@@ -73,6 +73,21 @@ EC-CUBE のバージョンに合うプラグインを、オーナーズストア
 3. 「登録」を押します。「設定を保存しました。」と表示されます。
 4. **「次のステップ」に「パスキーを登録する」ボタンが出ていることを確かめます。** 出ていないときは Client Secret が保存されていません。もう一度貼り付けて「登録」を押してください。
 
+<figure class="guide-figure guide-figure-wide">
+<img src="/images/guide/eccube4-config-admin.png" alt="4 系の EcAuth 設定画面。「EcAuth 接続設定」に、管理者用 Client ID と管理者用 Client Secret の欄がある" width="2060" height="400" loading="lazy">
+<figcaption>4 系の設定画面（Client ID は見本です）</figcaption>
+</figure>
+
+<figure class="guide-figure">
+<img src="/images/guide/eccube2-config.png" alt="2 系のプラグイン設定画面。管理者用 Client ID、管理者用 Client Secret、お客様用 Client ID、お客様用 Client Secret の欄が並ぶ" width="1120" height="665" loading="lazy">
+<figcaption>2 系の設定画面。上の 2 つの欄に貼り付けます（Client ID は見本です）</figcaption>
+</figure>
+
+<figure class="guide-figure guide-figure-wide">
+<img src="/images/guide/eccube4-config-next-step.png" alt="保存したあとの「次のステップ」。「接続設定が完了しました」の説明と「パスキーを登録する」ボタンがある" width="2060" height="266" loading="lazy">
+<figcaption>保存すると「次のステップ」にボタンが出ます（4 系の画面）</figcaption>
+</figure>
+
 <div class="guide-note">
 
 プラグインのバージョンによっては、欄の名前が「Client ID」「Client Secret」です。同じように、管理者ログイン用の値を貼り付けてください。
@@ -89,6 +104,16 @@ EC-CUBE のバージョンに合うプラグインを、オーナーズストア
 4. 端末の案内に沿って、指紋・顔・PIN などで確認します。
 5. 「パスキーを登録しました。」と表示されたら完了です。
 
+<figure class="guide-figure guide-figure-wide">
+<img src="/images/guide/eccube4-passkey-list.png" alt="4 系のパスキー管理画面。「登録済みパスキー」の右に「パスキーを追加」ボタンがある" width="2060" height="284" loading="lazy">
+<figcaption>パスキー管理の画面（4 系）。右上の「パスキーを追加」を押します</figcaption>
+</figure>
+
+<figure class="guide-figure guide-figure-narrow guide-figure-print">
+<img src="/images/guide/eccube4-passkey-password.png" alt="「パスワード確認」の画面。パスワードの入力欄と「キャンセル」「確認」ボタンがある" width="800" height="436" loading="lazy">
+<figcaption>管理画面のパスワードを入力します（4 系の画面）</figcaption>
+</figure>
+
 登録した直後は、一覧にパスキーが表示されません。手順 7 のとおりパスキーでログインすると表示されます。
 
 ## 手順 7. パスキーでログインできるか確かめる
@@ -96,6 +121,17 @@ EC-CUBE のバージョンに合うプラグインを、オーナーズストア
 1. 管理画面からログアウトします。
 2. ログイン画面の「パスキーでログイン」を押し、端末で確認します。
 3. 管理画面が開けば完了です。
+
+<div class="guide-figure-pair">
+<figure class="guide-figure">
+<img src="/images/guide/eccube4-admin-login.png" alt="4 系の管理画面のログイン画面。「ログイン」ボタンの下に「パスキーでログイン」ボタンがある" width="712" height="872" loading="lazy">
+<figcaption>4 系のログイン画面</figcaption>
+</figure>
+<figure class="guide-figure">
+<img src="/images/guide/eccube2-admin-login.png" alt="2 系の管理画面のログイン画面。「LOGIN」ボタンの下に「パスキーでログイン」ボタンがある" width="1112" height="514" loading="lazy">
+<figcaption>2 系のログイン画面</figcaption>
+</figure>
+</div>
 
 パスワードでのログインも、これまでどおり使えます。
 

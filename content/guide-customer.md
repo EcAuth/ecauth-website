@@ -40,6 +40,11 @@ printable: true
 1. 「お客様用 Client ID」と「お客様用 Client Secret」に、手順 2 の値を貼り付けます。
 2. 「登録」を押します。「設定を保存しました。」と表示されます。
 
+<figure class="guide-figure guide-figure-wide">
+<img src="/images/guide/eccube4-config-front.png" alt="4 系の EcAuth 設定画面。「お客様用の接続設定」に、お客様用 Client ID とお客様用 Client Secret の欄がある" width="2060" height="582" loading="lazy">
+<figcaption>4 系の「お客様用の接続設定」（Client ID は見本です）。2 系は、同じ表の「お客様用」の欄です</figcaption>
+</figure>
+
 保存すると、ショップのログイン画面とマイページにパスキーの項目が表示されます。標準のテンプレートを使っている店舗は、テンプレートの編集は要りません。
 
 ## 手順 4. ショップの画面で確かめる
