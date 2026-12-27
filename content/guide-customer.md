@@ -28,6 +28,11 @@ printable: true
 - 管理者ログイン用とは別の値です。取り違えないようにしてください。
 - 「お客様ログイン用」が「まだありません」と表示されているサイトは、その場で追加できます。
 
+<figure class="guide-figure">
+<img src="/images/guide/mypage-sites.png" alt="マイページのサイト一覧。「本番」と付いたサイトに、管理者ログイン用とお客様ログイン用の Client ID と Client Secret が並ぶ" width="1640" height="1890" loading="lazy">
+<figcaption>マイページのサイト一覧。下の「お客様ログイン用」の値を使います（Client ID などは見本です）</figcaption>
+</figure>
+
 ## 手順 3. お客様用の Client ID と Client Secret を設定する
 
 管理者ログイン用と同じ設定画面を開きます（4 系は「設定 > EcAuth > EcAuth 設定」、2 系は「オーナーズストア > プラグイン管理」の「プラグイン設定」）。
