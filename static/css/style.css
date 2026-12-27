@@ -864,6 +864,30 @@ body {
   margin: 1.25rem 0;
 }
 
+/* 手順の横に画面を置く（お客様に配る案内）。狭い画面では手順の下に回す */
+.guide-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.guide-side .guide-figure {
+  margin: 0;
+  max-width: none;
+}
+
+@media (max-width: 640px) {
+  .guide-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .guide-side .guide-figure {
+    max-width: 320px;
+    margin: 0 auto 1rem;
+  }
+}
+
 .guide-figure-pair .guide-figure {
   margin: 0;
   max-width: none;
@@ -1146,6 +1170,28 @@ body {
     break-inside: avoid;
   }
 
+  /* お客様に配る案内は A4 1 枚に収める。画像は手順の横に小さく置き、余白も詰める */
+  .guide-side {
+    grid-template-columns: minmax(0, 1fr) 44mm;
+    gap: 5mm;
+    break-inside: avoid;
+  }
+
+  .guide-side .guide-figure {
+    max-width: none;
+  }
+
+  .guide-handout .guide-figure figcaption {
+    font-size: 7.5pt;
+    margin-top: 0.5mm;
+  }
+
+  .guide-handout .guide-note {
+    font-size: inherit;
+    margin: 2mm 0;
+    padding: 2mm 3mm;
+  }
+
   /* 縦長の画像（申し込みフォーム）は、読める大きさにすると 1 ページ近く使うので印刷しない */
   .guide-figure-narrow {
     display: none;
@@ -1172,7 +1218,7 @@ body {
 
   /* お客様に配る案内は 1 枚に収める */
   .guide-handout {
-    font-size: 9.5pt;
+    font-size: 9.2pt;
   }
 
   .guide-handout .guide-body p,
@@ -1182,11 +1228,11 @@ body {
   }
 
   .guide-handout .guide-steps li {
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.25rem;
   }
 
   .guide-handout h2 {
-    margin-top: 0.9rem;
-    margin-bottom: 0.4rem;
+    margin-top: 0.65rem;
+    margin-bottom: 0.3rem;
   }
 }

@@ -18,12 +18,18 @@ handout: true
 
 ## 設定する
 
+<div class="guide-side">
 <ol class="guide-steps">
 <li><strong>メールアドレスとパスワードでログインします。</strong></li>
 <li><strong>「パスキーを設定する」を押します。</strong><br>ログインすると「パスキーを設定して、次からのログインを簡単にしましょう」と表示されます。</li>
 <li><strong>端末の案内に沿って、指紋・顔・暗証番号で確認します。</strong></li>
 <li><strong>「パスキーを設定しました。」と表示されたら完了です。</strong>「続ける」を押します。</li>
 </ol>
+<figure class="guide-figure">
+<img src="/images/guide/eccube4-customer-setup-prompt.png" alt="ログインした直後の案内。「パスキーを設定して、次からのログインを簡単にしましょう」の下に、「パスキーを設定する」と「今はしない」のボタンがある" width="480" height="348" loading="lazy">
+<figcaption>ログイン直後の案内（一例）</figcaption>
+</figure>
+</div>
 
 <div class="guide-note">
 
@@ -34,10 +40,16 @@ handout: true
 
 ## 次からのログイン
 
+<div class="guide-side">
 <ol class="guide-steps">
 <li><strong>ログイン画面の「パスキーでログイン」を押します。</strong></li>
 <li><strong>指紋・顔・暗証番号で確認します。</strong>これでログインできます。</li>
 </ol>
+<figure class="guide-figure">
+<img src="/images/guide/eccube4-customer-login-buttons.png" alt="ログイン画面。「ログイン」ボタンの下に「パスキーでログイン」ボタンがある" width="620" height="262" loading="lazy">
+<figcaption>ログイン画面（一例）</figcaption>
+</figure>
+</div>
 
 ## よくあるご質問
 

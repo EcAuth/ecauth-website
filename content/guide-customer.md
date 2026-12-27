@@ -55,6 +55,27 @@ printable: true
 2. 「パスキーを設定して、次からのログインを簡単にしましょう」と表示されたら、「パスキーを設定する」を押し、端末で確認します。表示されないときは、マイページの「パスキー」から「パスキーを追加」を押します。
 3. ログアウトし、ログイン画面の「パスキーでログイン」でログインできることを確かめます。
 
+<figure class="guide-figure guide-figure-narrow guide-figure-print">
+<img src="/images/guide/eccube4-customer-setup-prompt.png" alt="ログインした直後の案内。「パスキーを設定して、次からのログインを簡単にしましょう」の下に、「パスキーを設定する」と「今はしない」のボタンがある" width="480" height="349" loading="lazy">
+<figcaption>ログインした直後に出る案内（メールアドレスは見本です）</figcaption>
+</figure>
+
+<figure class="guide-figure">
+<img src="/images/guide/eccube4-customer-passkey-registered.png" alt="4 系のマイページの「パスキー」。登録したパスキーが 1 件並び、「削除」と「パスキーを追加」のボタンがある" width="1150" height="573" loading="lazy">
+<figcaption>マイページの「パスキー」（4 系）。登録したパスキーが並びます</figcaption>
+</figure>
+
+<div class="guide-figure-pair">
+<figure class="guide-figure">
+<img src="/images/guide/eccube4-customer-login.png" alt="4 系のショップのログイン画面。「ログイン」ボタンの下に「パスキーでログイン」ボタンがある" width="1150" height="686" loading="lazy">
+<figcaption>4 系のログイン画面</figcaption>
+</figure>
+<figure class="guide-figure">
+<img src="/images/guide/eccube2-customer-login.png" alt="2 系のショップのログイン画面。「ログイン」ボタンの下に「パスキーでログイン」ボタンがある" width="780" height="687" loading="lazy">
+<figcaption>2 系のログイン画面</figcaption>
+</figure>
+</div>
+
 <div class="guide-note">
 
 管理者のパスキーを登録した端末で試すと、パスキーを選ぶ画面に管理者用のものも並びます。**会員のメールアドレスが表示されているパスキー**を選んでください。
