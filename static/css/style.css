@@ -730,6 +730,236 @@ body {
   margin-top: 2.5rem;
 }
 
+/* Guide（導入ガイド。A4 での印刷に対応する） */
+.guide {
+  max-width: 800px;
+  padding-top: 2.5rem;
+  padding-bottom: 4rem;
+}
+
+.guide-crumbs {
+  font-size: 0.8125rem;
+  color: var(--color-text-light);
+  margin-bottom: 0.75rem;
+}
+
+.guide a {
+  color: var(--color-primary);
+}
+
+.guide h1 {
+  font-size: 1.75rem;
+  line-height: 1.4;
+  margin-bottom: 0.5rem;
+}
+
+.guide-lead {
+  color: var(--color-text-light);
+  margin-bottom: 1rem;
+}
+
+.guide-tools {
+  margin-bottom: 1.5rem;
+}
+
+.guide-tools .btn-cta {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.guide h2 {
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  margin: 2.25rem 0 0.75rem;
+  padding-left: 0.75rem;
+  border-left: 4px solid var(--color-primary);
+}
+
+.guide-body p,
+.guide-body ul,
+.guide-body ol,
+.guide-body table {
+  margin-bottom: 0.875rem;
+}
+
+.guide-body ul,
+.guide-body ol {
+  padding-left: 1.5rem;
+}
+
+.guide-body li {
+  margin-bottom: 0.375rem;
+}
+
+.guide-body code {
+  padding: 0.1rem 0.35rem;
+  background: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+
+.guide-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.guide-body th,
+.guide-body td {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.guide-body th {
+  background: var(--color-bg-light);
+  white-space: nowrap;
+}
+
+.guide-body td:first-child {
+  width: 34%;
+  font-weight: 600;
+}
+
+.guide-note {
+  margin: 1rem 0;
+  padding: 0.875rem 1rem;
+  background: #eff6ff;
+  border-left: 4px solid var(--color-primary);
+  border-radius: 4px;
+  font-size: 0.9375rem;
+}
+
+.guide-note > :last-child {
+  margin-bottom: 0;
+}
+
+.guide-cards {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.guide a.guide-card {
+  display: block;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.guide a.guide-card:hover {
+  border-color: var(--color-primary);
+}
+
+.guide-card-kind {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.guide-card strong {
+  display: block;
+  font-size: 1.125rem;
+  color: var(--color-primary);
+  margin: 0.125rem 0 0.25rem;
+}
+
+.guide-card span:last-child {
+  font-size: 0.9rem;
+  color: var(--color-text-light);
+}
+
+/* お客様に配る案内の手順。番号を大きく出す */
+.guide-body ol.guide-steps {
+  list-style: none;
+  padding-left: 0;
+  counter-reset: guide-step;
+}
+
+.guide-steps li {
+  position: relative;
+  min-height: 2rem;
+  padding-left: 2.75rem;
+  margin-bottom: 0.75rem;
+  counter-increment: guide-step;
+}
+
+.guide-steps li::before {
+  content: counter(guide-step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.guide-help {
+  margin-top: 2.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.guide-more {
+  margin-top: 1.5rem;
+  font-size: 0.9375rem;
+}
+
+.guide-print-footer {
+  display: none;
+}
+
+.steps-more {
+  margin-top: 2rem;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  /* 表は 1 列に畳む。項目名を見出し、内容をその下に置く */
+  .guide-body thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .guide-body tr,
+  .guide-body td {
+    display: block;
+    width: 100%;
+  }
+
+  .guide-body td:first-child {
+    width: 100%;
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .guide-body td + td {
+    border-top: none;
+  }
+
+  .guide-body tr + tr td:first-child {
+    border-top: none;
+  }
+}
+
 /* Contact floating button */
 .contact-fab {
   position: fixed;
@@ -787,7 +1017,8 @@ body {
   }
 
   .site-nav {
-    gap: 0.875rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.875rem;
   }
 
   .nav-link,
@@ -802,5 +1033,79 @@ body {
     max-width: 20rem;
     margin-left: auto;
     margin-right: auto;
+  }
+}
+
+/* 印刷（A4）。ガイドのほか、どのページを印刷してもヘッダー類は出さない。
+   画面用の display 指定に負けないよう、ファイルの最後に置く */
+@page {
+  size: A4;
+  margin: 14mm 15mm;
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .contact-fab,
+  .guide-crumbs,
+  .guide-tools,
+  .guide-more {
+    display: none;
+  }
+
+  body {
+    font-size: 10.5pt;
+    line-height: 1.6;
+  }
+
+  .guide {
+    max-width: none;
+    padding: 0;
+  }
+
+  .guide h1 {
+    font-size: 17pt;
+  }
+
+  .guide h2 {
+    font-size: 12.5pt;
+    margin-top: 1.25rem;
+    break-after: avoid;
+  }
+
+  .guide a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .guide-body tr,
+  .guide-body li,
+  .guide-note,
+  .guide-help {
+    break-inside: avoid;
+  }
+
+  .guide-note,
+  .guide-body th,
+  .guide-steps li::before {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .guide-print-footer {
+    display: block;
+    margin-top: 1.5rem;
+    font-size: 8.5pt;
+    color: var(--color-text-light);
+  }
+
+  /* お客様に配る案内は 1 枚に収める */
+  .guide-handout {
+    font-size: 10pt;
+  }
+
+  .guide-handout h2 {
+    margin-top: 0.9rem;
+    margin-bottom: 0.4rem;
   }
 }
