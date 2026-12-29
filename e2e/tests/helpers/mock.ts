@@ -6,7 +6,13 @@ import { Page, Request } from '@playwright/test';
  * 同じポートだと playwright.config.ts の reuseExistingServer が HTTPS のサーバを
  * 掴んでしまい、このスイート全体が不可解に落ちる。
  */
-export const SITE_PORT = 1314;
+// 別の worktree の hugo server が同じポートで動いていると、Playwright がそれを再利用して
+// 古い内容を検証してしまう。並行して回すときは E2E_SITE_PORT でずらす。
+export const SITE_PORT = Number(process.env.E2E_SITE_PORT ?? 1314);
+if (SITE_PORT === 1399) {
+  // API のスタブと同じオリジンになり、サイトの文書までスタブに横取りされる。
+  throw new Error('E2E_SITE_PORT に 1399 は使えません（API のスタブ用のポートです）。');
+}
 export const SITE_BASE = `http://localhost:${SITE_PORT}`;
 
 /**

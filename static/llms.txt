@@ -55,6 +55,8 @@ EC-CUBEプラグインは接続方法のひとつであり、ログイン機能�
 4. プラグイン設定画面でClient ID/Client Secretを入力
 5. 管理画面にパスキーログインボタンが表示される
 
+手順の詳細は[導入ガイド](https://ec-auth.io/guide/)にあります。
+
 ## 料金
 
 初期費用とプラグインは無料。サイトごとに、その月に認証してログインした人数（MAU）で計算します。1つのサイトにアプリケーション（Client）を追加した場合は、アプリケーションごとに数えます。サイトを作成した月の利用分とテストサイトは無料です。詳細は[料金ページ](https://ec-auth.io/pricing/)。
@@ -74,6 +76,10 @@ EC-CUBEプラグインは接続方法のひとつであり、ログイン機能�
 - [ウェブサイト](https://ec-auth.io): サービス紹介
 - [申し込み](https://ec-auth.io/signup/): Organization作成の申込フォーム
 - [料金](https://ec-auth.io/pricing/): 料金と月額の例
+- [導入ガイド](https://ec-auth.io/guide/): 申し込みからパスキー登録までの手順（A4で印刷可）
+- [導入ガイド: 管理者ログイン用の設定](https://ec-auth.io/guide/admin/): EC-CUBE管理画面にパスキーでログインできるようにする手順
+- [導入ガイド: お客様ログイン用の設定](https://ec-auth.io/guide/customer/): ショップの会員がパスキーでログインできるようにする手順
+- [パスキーの設定方法（お客様向け）](https://ec-auth.io/guide/passkey/): 店舗がお客様に配る案内
 - [マイページ](https://ec-auth.io/mypage/): Client ID / Client Secretの取得
 - [EC-CUBEオーナーズストア（4.2/4.3系）](https://www.ec-cube.net/products/detail.php?product_id=3557): 4.2/4.3系プラグインの配布ページ
 - [EC-CUBEオーナーズストア（4.0/4.1系）](https://www.ec-cube.net/products/detail.php?product_id=3581): 4.0/4.1系プラグインの配布ページ

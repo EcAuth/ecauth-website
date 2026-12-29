@@ -1,0 +1,48 @@
+{{/* 導入ガイド（/guide/ 配下）の共通レイアウト。本文は content/guide*.md に書く。
+     A4 で印刷できるよう、印刷用の指定を static/css/style.css の「Guide」に置いている。
+     handout: true のページは、店舗がお客様に配る案内。EcAuth への申込導線や他ページへの案内を出さない。
+     画面の文言（ボタン名・メニュー名）はプラグインと申込画面の実物に合わせてあるので、
+     それらを変えたらここも直す（ec-cube4-ecauth の messages.ja.yaml、ec-cube2-ecauth の各 tpl、signup.html、mypage.js）。 */}}
+{{ define "main" }}
+<article class="guide container{{ if .Params.handout }} guide-handout{{ end }}">
+  {{- if not .IsHome }}{{ if ne .RelPermalink "/guide/" }}
+  <nav class="guide-crumbs" aria-label="現在位置">
+    <a href="/guide/">導入ガイド</a><span aria-hidden="true"> › </span><span>{{ .Params.heading }}</span>
+  </nav>
+  {{- end }}{{ end }}
+  <h1>{{ .Params.heading }}</h1>
+  {{- with .Params.lead }}
+  <p class="guide-lead">{{ . }}</p>
+  {{- end }}
+  {{- if .Params.printable }}
+  <p class="guide-tools">
+    <button type="button" class="btn-cta ghost" id="guide-print">このページを印刷する（A4）</button>
+  </p>
+  {{- end }}
+  <div class="guide-body">
+    {{ .Content }}
+  </div>
+  {{- if not .Params.handout }}
+  <section class="guide-help">
+    <h2>解決しないときは</h2>
+    <p>画面に表示されたメッセージと、どの手順で止まったかを添えてご連絡ください。
+      {{- with .Site.Params.contactFormUrl }}<a href="{{ . }}" target="_blank" rel="noopener">お問い合わせフォーム</a>、または{{ end }}
+      <a href="mailto:support@ec-auth.io">support@ec-auth.io</a> で受け付けています。</p>
+  </section>
+  {{- if ne .RelPermalink "/guide/" }}
+  <nav class="guide-more" aria-label="ほかのガイド">
+    <a href="/guide/">導入ガイドの一覧へ戻る</a>
+  </nav>
+  {{- end }}
+  <p class="guide-print-footer">EcAuth 導入ガイド — {{ .Permalink }}</p>
+  {{- end }}
+</article>
+{{ end }}
+
+{{ define "scripts" }}
+{{- if .Params.printable }}
+<script>
+  document.getElementById('guide-print').addEventListener('click', function () { window.print(); });
+</script>
+{{- end }}
+{{ end }}
