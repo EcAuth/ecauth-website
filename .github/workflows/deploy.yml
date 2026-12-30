@@ -90,7 +90,7 @@ jobs:
           export-env: true
         env:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
-          CLOUDFLARE_API_TOKEN: op://skirnir-shared-secrets/cloudflare-api-token/CLOUDFLARE_API_TOKEN
+          CLOUDFLARE_API_TOKEN: op://EcAuth-web/cloudflare-pages-token/credential
           CLOUDFLARE_ACCOUNT_ID: op://skirnir-common/cloudflare-account/CLOUDFLARE_ACCOUNT_ID
 
       - name: Setup Hugo
@@ -152,11 +152,11 @@ jobs:
           export-env: false
         env:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
-          CLOUDFLARE_API_TOKEN: op://skirnir-shared-secrets/cloudflare-api-token/CLOUDFLARE_API_TOKEN
+          CLOUDFLARE_API_TOKEN: op://EcAuth-web/cloudflare-pages-token/credential
           CLOUDFLARE_ACCOUNT_ID: op://skirnir-common/cloudflare-account/CLOUDFLARE_ACCOUNT_ID
-          STG_ADMIN_CLIENT_ID: op://EcAuth/ecauth-prod-app/stg_accounts_client_id
-          PREVIEW_API_CLIENT_ID: op://EcAuth/ecauth-stg-preview-redirect-api/username
-          PREVIEW_API_CLIENT_SECRET: op://EcAuth/ecauth-stg-preview-redirect-api/password
+          STG_ADMIN_CLIENT_ID: op://EcAuth-web/ecauth-stg-preview-redirect-api/stg_accounts_client_id
+          PREVIEW_API_CLIENT_ID: op://EcAuth-web/ecauth-stg-preview-redirect-api/username
+          PREVIEW_API_CLIENT_SECRET: op://EcAuth-web/ecauth-stg-preview-redirect-api/password
 
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@2752ce1d29631191ea3f27c23495fa06139a5b78 # v3.2.1
@@ -282,8 +282,8 @@ jobs:
           export-env: false
         env:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
-          PREVIEW_API_CLIENT_ID: op://EcAuth/ecauth-stg-preview-redirect-api/username
-          PREVIEW_API_CLIENT_SECRET: op://EcAuth/ecauth-stg-preview-redirect-api/password
+          PREVIEW_API_CLIENT_ID: op://EcAuth-web/ecauth-stg-preview-redirect-api/username
+          PREVIEW_API_CLIENT_SECRET: op://EcAuth-web/ecauth-stg-preview-redirect-api/password
 
       # 未登録でも 204 が返る（再実行しても安全）
       - name: Delete redirect_uri
